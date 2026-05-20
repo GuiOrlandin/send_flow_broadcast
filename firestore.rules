@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && resource.data.userId == request.auth.uid;
+    }
+
+    function isOwnerOnCreate() {
+      return request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+    }
+
+    function connectionBelongsToUser(connectionId) {
+      return exists(/databases/$(database)/documents/connections/$(connectionId))
+        && get(/databases/$(database)/documents/connections/$(connectionId)).data.userId
+          == request.auth.uid;
+    }
+
+    match /connections/{connectionId} {
+      allow read, delete: if isOwner();
+      allow create: if isOwnerOnCreate();
+      allow update: if isOwner()
+        && request.resource.data.userId == resource.data.userId;
+    }
+
+    match /contacts/{contactId} {
+      allow read, delete: if isOwner();
+      allow create: if isOwnerOnCreate()
+        && connectionBelongsToUser(request.resource.data.connectionId);
+      allow update: if isOwner()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.connectionId == resource.data.connectionId
+        && connectionBelongsToUser(resource.data.connectionId);
+    }
+
+    match /messages/{messageId} {
+      allow read, delete: if isOwner();
+      allow create: if isOwnerOnCreate()
+        && connectionBelongsToUser(request.resource.data.connectionId);
+      allow update: if isOwner()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.connectionId == resource.data.connectionId;
+    }
+  }
+}

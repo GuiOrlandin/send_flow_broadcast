@@ -1,0 +1,12 @@
+{
+  "name": "send-flow-broadcast",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix web",
+    "emulators": "firebase emulators:start --only auth,firestore",
+    "emulators:full": "bash scripts/emulators-full.sh",
+    "process-scheduled": "npm run process-scheduled --prefix functions",
+    "process-scheduled:watch": "bash scripts/process-scheduled-watch.sh",
+    "dev:web:emulator": "npm run dev:emulator --prefix web"
+  }
+}
